@@ -1,0 +1,94 @@
+const navButtons = document.querySelectorAll(".nav-link");
+const pages = document.querySelectorAll(".page-section");
+const breadcrumb = document.getElementById("breadcrumbPage");
+const sidebar = document.getElementById("sidebar");
+const toast = document.getElementById("toast");
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function showPage(pageName) {
+  const target = document.getElementById(`page-${pageName}`);
+  if (!target) return;
+  pages.forEach((page) => page.classList.toggle("active", page === target));
+  navButtons.forEach((button) =>
+    button.classList.toggle("active", button.dataset.page === pageName)
+  );
+  const activeButton = [...navButtons].find(
+    (button) => button.dataset.page === pageName
+  );
+  breadcrumb.textContent = activeButton
+    ? activeButton.textContent.trim().replace(/\\s+3$/, "")
+    : "Dashboard";
+  sidebar.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navButtons.forEach((button) =>
+  button.addEventListener("click", () => showPage(button.dataset.page))
+);
+document
+  .querySelectorAll("[data-go]")
+  .forEach((button) =>
+    button.addEventListener("click", () => showPage(button.dataset.go))
+  );
+
+document
+  .getElementById("mobileMenu")
+  .addEventListener("click", () => sidebar.classList.toggle("open"));
+document
+  .getElementById("notificationButton")
+  .addEventListener("click", () => showToast("You are all caught up!"));
+document
+  .getElementById("helpButton")
+  .addEventListener("click", () =>
+    showToast("Student guide: contact the school office for assistance.")
+  );
+document
+  .getElementById("dateChip")
+  .addEventListener("click", () =>
+    showToast("You are viewing Academic Year 2026–2027.")
+  );
+document
+  .getElementById("allTasks")
+  .addEventListener("click", () => showToast("Your task list is up to date."));
+
+const searchPanel = document.getElementById("searchPanel");
+document.getElementById("searchToggle").addEventListener("click", () => {
+  searchPanel.classList.toggle("hidden");
+  if (!searchPanel.classList.contains("hidden"))
+    document.getElementById("siteSearch").focus();
+});
+
+document.getElementById("siteSearch").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  const query = event.target.value.trim().toLowerCase();
+  const match = [...navButtons].find((button) =>
+    button.textContent.toLowerCase().includes(query)
+  );
+  if (match) {
+    showPage(match.dataset.page);
+    searchPanel.classList.add("hidden");
+    event.target.value = "";
+  } else {
+    showToast(
+      query ? "No matching portal page found." : "Type a page name to search."
+    );
+  }
+});
+
+// Show the actual local date while keeping all sample student records fictional.
+const now = new Date();
+document.getElementById("todayLabel").textContent = now
+  .toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "2-digit",
+    year: "numeric",
+  })
+  .toUpperCase()
